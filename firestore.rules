@@ -1,0 +1,131 @@
+rules_version = '2';
+
+/* =============================================================
+   AR FAMILY GROUP — Firestore security rules
+   -------------------------------------------------------------
+   Roles:
+     admin       — full company access
+     committee   — building-scoped (single building via users.buildingId)
+     tenant      — owns their own tickets, can read own profile
+     technician  — assigned tickets only
+
+   Convention: every collection mirrors the role/scope logic that
+   src/services/permissionService.js applies in the UI. UI scoping
+   is a UX aid, these rules are the real boundary.
+   ============================================================= */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---------- helpers ---------- */
+    function isSignedIn() { return request.auth != null; }
+    function uid()        { return request.auth.uid; }
+    function myProfile()  { return get(/databases/$(database)/documents/users/$(uid())).data; }
+    function myRole()     { return myProfile().role; }
+    function isAdmin()    { return isSignedIn() && myRole() == 'admin'; }
+    function isCommittee(){
+      return isSignedIn() &&
+             (myRole() == 'committee' || myRole() == 'buildingCommittee');
+    }
+    function isTechnician(){ return isSignedIn() && myRole() == 'technician'; }
+    function isTenant()    { return isSignedIn() && myRole() == 'tenant'; }
+    function myBuildingId(){ return myProfile().buildingId; }
+
+    /* ---------- users ---------- */
+    match /users/{userId} {
+      allow read: if isAdmin()
+                  || uid() == userId
+                  || (isCommittee() && resource.data.buildingId == myBuildingId());
+
+      // Self-update: cannot change role / isActive (admin-only fields).
+      allow update: if isAdmin()
+                    || (uid() == userId
+                        && !(request.resource.data.diff(resource.data)
+                              .affectedKeys()
+                              .hasAny(['role', 'isActive'])));
+
+      // Only admin can create / delete profiles outside of auth bootstrap.
+      // (Auth bootstrap is a self-create where the doc id == the new uid.)
+      allow create: if isAdmin() || uid() == userId;
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- pending invites ---------- */
+    match /pendingUsers/{email} {
+      allow read, write: if isAdmin();
+      // Newly registered users may consume their own pending record
+      // (their email must match the doc id).
+      allow get, delete: if isSignedIn()
+                         && request.auth.token.email != null
+                         && request.auth.token.email.lower() == email;
+    }
+
+    /* ---------- buildings ---------- */
+    match /buildings/{buildingId} {
+      allow read:   if isAdmin()
+                    || (isCommittee()  && buildingId == myBuildingId())
+                    || (isTenant()     && buildingId == myBuildingId())
+                    || (isTechnician() && uid() in resource.data.technicianIds);
+      allow write:  if isAdmin();
+    }
+
+    /* ---------- apartments ---------- */
+    match /apartments/{apartmentId} {
+      allow read:   if isAdmin()
+                    || (isCommittee() && resource.data.buildingId == myBuildingId())
+                    || (isTenant()    && uid() in resource.data.tenantUserIds);
+      allow write:  if isAdmin()
+                    || (isCommittee() && request.resource.data.buildingId == myBuildingId());
+    }
+
+    /* ---------- tickets ---------- */
+    match /tickets/{ticketId} {
+      allow read: if isAdmin()
+                  || (isCommittee()  && resource.data.buildingId == myBuildingId())
+                  || (isTenant()     && resource.data.userId     == uid())
+                  || (isTechnician() && resource.data.assignedTechnicianId == uid());
+
+      // Tenant can create only their own ticket and only for their own building.
+      allow create: if isAdmin()
+                    || (isTenant()
+                        && request.resource.data.userId == uid()
+                        && request.resource.data.buildingId == myBuildingId());
+
+      allow update: if isAdmin()
+                    || (isCommittee()  && resource.data.buildingId == myBuildingId())
+                    || (isTechnician() && resource.data.assignedTechnicianId == uid())
+                    || (isTenant()     && resource.data.userId == uid()
+                                       && request.resource.data.userId == uid());
+
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- periodic inspections ---------- */
+    match /periodicInspections/{inspId} {
+      allow read:   if isAdmin()
+                    || (isCommittee() && resource.data.buildingId == myBuildingId());
+      allow write:  if isAdmin()
+                    || (isCommittee() && request.resource.data.buildingId == myBuildingId());
+    }
+
+    /* ---------- activity logs (append-only) ---------- */
+    match /activityLogs/{logId} {
+      allow read:   if isAdmin()
+                    || (isCommittee() && resource.data.buildingId == myBuildingId());
+      // Any signed-in user can append a log entry under their own identity.
+      allow create: if isSignedIn()
+                    && request.resource.data.userId == uid();
+      allow update, delete: if false;
+    }
+
+    /* ---------- notifications ---------- */
+    match /notifications/{nId} {
+      allow read, update, delete: if isSignedIn() && resource.data.userId == uid();
+      allow create: if isAdmin() || isCommittee()
+                    || (isSignedIn() && request.resource.data.userId == uid());
+    }
+
+    /* ---------- default deny ---------- */
+    match /{document=**} { allow read, write: if false; }
+  }
+}
