@@ -37,7 +37,7 @@ export default function MarketingSite() {
     const html = document.documentElement;
     const prevDir = html.dir, prevLang = html.lang;
     html.dir = "rtl"; html.lang = "he";
-    document.title = "AR FAMILY GROUP — ניהול ואחזקת מבנים";
+    document.title = "AR FAMILY GROUP · ניהול ואחזקת מבנים";
     return () => { html.dir = prevDir; html.lang = prevLang; };
   }, []);
 
@@ -58,6 +58,27 @@ export default function MarketingSite() {
       </main>
       <Footer />
       <WhatsAppFloat />
+      <MobileBar />
+    </div>
+  );
+}
+
+/* Sticky bottom action bar for phones — Hi-Tech pattern.
+   Primary CTA + WhatsApp glyph in a pill. Desktop hides via CSS. */
+function MobileBar() {
+  const go = (e) => {
+    e.preventDefault();
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  return (
+    <div className="mk-mobile-bar" role="region" aria-label="פעולות מהירות">
+      <a href="#contact" className="mk-mb-btn mk-mb-btn--primary" onClick={go}>
+        קבלו הצעת מחיר
+      </a>
+      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer"
+         className="mk-mb-btn mk-mb-btn--wa" aria-label="דברו איתנו בוואטסאפ">
+        <WhatsAppGlyph solid />
+      </a>
     </div>
   );
 }
@@ -98,7 +119,7 @@ function Header() {
               {n.label}
             </a>
           ))}
-          <a href="#contact" onClick={go("contact")} className="mk-btn mk-btn--gold mk-nav__cta">
+          <a href="#contact" onClick={go("contact")} className="mk-btn mk-btn--primary mk-nav__cta">
             קבלו הצעת מחיר
           </a>
         </nav>
@@ -129,10 +150,10 @@ function Hero() {
           </h1>
           <p className="mk-hero__sub">
             אנחנו מעניקים שירותי ניהול, אחזקה ותפעול שוטף לבנייני מגורים,
-            ועדי בתים ובעלי נכסים — עם אחריות, שקיפות וזמינות מלאה.
+            ועדי בתים ובעלי נכסים, עם אחריות, שקיפות וזמינות מלאה.
           </p>
           <div className="mk-hero__cta">
-            <a href="#contact" className="mk-btn mk-btn--gold mk-btn--lg"
+            <a href="#contact" className="mk-btn mk-btn--primary mk-btn--lg"
                onClick={(e) => { e.preventDefault();
                  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }); }}>
               קבלו הצעת מחיר
@@ -175,7 +196,7 @@ function About() {
       <div className="mk-container">
         <SectionHead
           eyebrow="מי אנחנו"
-          title="ניהול מבנים כמו שצריך — ברור, אנושי, מסודר."
+          title="ניהול מבנים כמו שצריך. ברור, אנושי, מסודר."
         />
         <div className="mk-about">
           <div className="mk-about__lead">
@@ -263,7 +284,7 @@ function Services() {
 const SOLVE_LESS = [
   "פחות עומס על ועד הבית",
   "פחות רדיפה אחרי בעלי מקצוע",
-  "פחות אי־סדר מול דיירים",
+  "פחות אי סדר מול דיירים",
   "פחות תקלות שנופלות בין הכיסאות",
 ];
 const SOLVE_MORE = [
@@ -280,14 +301,14 @@ function WhatWeSolve() {
           center
           eyebrow="מה אנחנו פותרים"
           title="מה אנחנו פותרים עבורכם?"
-          sub="ניהול בניין לא צריך להרגיש כמו עבודה שנייה. תפקידנו להוריד מכם את העומס ולהחזיר סדר וביטחון לניהול היום־יומי."
+          sub="ניהול בניין לא צריך להרגיש כמו עבודה שנייה. תפקידנו להוריד מכם את העומס ולהחזיר סדר וביטחון לניהול היומיומי."
         />
         <div className="mk-solve">
           <div className="mk-solve__col mk-solve__col--less">
             <div className="mk-solve__kicker">פחות</div>
             <ul>
               {SOLVE_LESS.map((s) => (
-                <li key={s}><span className="mk-solve__minus" aria-hidden="true">–</span>{s}</li>
+                <li key={s}><span className="mk-solve__minus" aria-hidden="true" />{s}</li>
               ))}
             </ul>
           </div>
@@ -325,7 +346,7 @@ function WhyChooseUs() {
         <SectionHead
           onDark
           eyebrow="למה לבחור בנו"
-          title="למה לבחור ב־AR FAMILY GROUP?"
+          title="למה לבחור ב AR FAMILY GROUP?"
           sub="שמונה סיבות שהופכות את ההבדל בין ניהול שגרתי לניהול שמרגישים בכל יום."
         />
         <div className="mk-why">
@@ -363,15 +384,14 @@ function HowItWorks() {
           eyebrow="איך מתחילים"
           title="ארבעה צעדים פשוטים לניהול מקצועי"
         />
-        <ol className="mk-steps">
+        <ul className="mk-steps">
           {STEPS.map((s) => (
             <li key={s.n} className="mk-step">
-              <div className="mk-step__num">{s.n}</div>
               <h3 className="mk-step__title">{s.title}</h3>
               <p className="mk-step__body">{s.body}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );
@@ -422,11 +442,11 @@ function TrustSection() {
           ניהול שמרגישים בבניין.
         </h2>
         <p className="mk-trust__lead">
-          כשיש מי שמנהל את הבניין בצורה נכונה — הדיירים מרגישים את זה בכל יום.
+          כשיש מי שמנהל את הבניין בצורה נכונה, הדיירים מרגישים את זה בכל יום.
         </p>
         <p className="mk-trust__lead">
-          פחות אי־ודאות, פחות רדיפה אחרי בעלי מקצוע, פחות עומס על ועד הבית —
-          ויותר סדר, שקיפות ושקט נפשי.
+          פחות אי ודאות, פחות רדיפה אחרי בעלי מקצוע, פחות עומס על ועד הבית.
+          יותר סדר, שקיפות ושקט נפשי.
         </p>
         <div className="mk-trust__rule" />
       </div>
@@ -530,7 +550,7 @@ function ContactCTA() {
           </label>
 
           <div className="mk-cta__form-cta">
-            <button type="submit" className="mk-btn mk-btn--gold">
+            <button type="submit" className="mk-btn mk-btn--primary">
               שליחת פרטים
             </button>
             <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer"
@@ -616,7 +636,7 @@ function Footer() {
             </div>
           </div>
           <p className="mk-footer__blurb">
-            ניהול, אחזקה ותפעול שוטף לבנייני מגורים, ועדי בתים ונכסים —
+            ניהול, אחזקה ותפעול שוטף לבנייני מגורים, ועדי בתים ונכסים,
             עם אחריות, שקיפות וזמינות מלאה.
           </p>
         </div>
