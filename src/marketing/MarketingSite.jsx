@@ -18,10 +18,21 @@ import { useEffect, useState } from "react";
      updating the other.
    ============================================================= */
 
-const WHATSAPP_NUMBER = "972500000000";
-const PHONE_DISPLAY   = "050-000-0000";
-const EMAIL           = "info@arfamilygroup.co.il";
+const WHATSAPP_NUMBER = "972522010132";
+const PHONE_DISPLAY   = "052-201-0132";
+const PHONE_TEL       = "0522010132";
+const EMAIL           = "INFO@ARFAMILYGROUP.CO.IL";
 const LOGO_SRC        = "/logo.jpg";
+
+/* Hero carousel slides. Add / reorder / replace by editing this array only —
+   no other code changes required. `alt` is empty because the hero copy
+   already conveys the meaning; the slides are decorative. */
+const HERO_SLIDES = [
+  { src: "/images/hero-building-1.jpg", alt: "" },
+  { src: "/images/hero-building-2.jpg", alt: "" },
+  { src: "/images/hero-building-3.jpg", alt: "" },
+];
+const HERO_SLIDE_INTERVAL_MS = 5500;
 
 const NAV = [
   { id: "hero",     label: "ראשי" },
@@ -46,6 +57,7 @@ export default function MarketingSite() {
       <Header />
       <main>
         <Hero />
+        <Stats />
         <About />
         <Services />
         <WhatWeSolve />
@@ -53,6 +65,7 @@ export default function MarketingSite() {
         <HowItWorks />
         <PropertyTypes />
         <TrustSection />
+        <Testimonials />
         <ContactCTA />
         <FAQ />
       </main>
@@ -135,23 +148,49 @@ function Header() {
 }
 
 /* ============================================================
-   HERO — split editorial layout
+   HERO — premium Israeli residential focus
    ============================================================ */
+const HERO_TRUST = [
+  "זמינות גבוהה לכל תקלה",
+  "שקיפות מלאה מול הוועד והדיירים",
+  "אחריות אמיתית על הבניין",
+];
+
 function Hero() {
   return (
     <section id="hero" className="mk-hero">
-      <BuildingsSilhouette />
+      <div className="mk-hero__bg" aria-hidden="true">
+        <IsraeliSkyline />
+        <div className="mk-hero__glow" />
+      </div>
+
       <div className="mk-container mk-hero__inner">
-        <div className="mk-hero__copy" style={{ order: 1 }}>
-          <div className="mk-hero__eyebrow">AR FAMILY GROUP</div>
+        <div className="mk-hero__copy">
+          <span className="mk-hero__eyebrow">
+            <span className="mk-hero__eyebrow-dot" aria-hidden="true" />
+            AR FAMILY GROUP · ניהול ואחזקת מבנים
+          </span>
+
           <h1 className="mk-hero__title">
-            ניהול ואחזקת מבנים
-            <span className="mk-hero__title-2">בסטנדרט גבוה יותר</span>
+            ניהול הבניין שלכם.
+            <span className="mk-hero__title-2">בסטנדרט ישראלי חדש.</span>
           </h1>
+
           <p className="mk-hero__sub">
-            אנחנו מעניקים שירותי ניהול, אחזקה ותפעול שוטף לבנייני מגורים,
-            ועדי בתים ובעלי נכסים, עם אחריות, שקיפות וזמינות מלאה.
+            AR FAMILY GROUP מלווה בנייני מגורים, ועדי בתים ובעלי נכסים
+            בשירות ניהול ואחזקה מקצה לקצה. שירות אנושי, זמינות אמיתית
+            ואחריות מלאה על כל בניין שבניהולנו.
           </p>
+
+          <ul className="mk-hero__trust" aria-label="ההבטחות שלנו">
+            {HERO_TRUST.map((t) => (
+              <li key={t} className="mk-hero__trust-item">
+                <CheckMark />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+
           <div className="mk-hero__cta">
             <a href="#contact" className="mk-btn mk-btn--primary mk-btn--lg"
                onClick={(e) => { e.preventDefault();
@@ -159,23 +198,134 @@ function Hero() {
               קבלו הצעת מחיר
             </a>
             <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer"
-               className="mk-btn mk-btn--ghost mk-btn--lg">
-              <WhatsAppGlyph /> דברו איתנו בוואטסאפ
+               className="mk-btn mk-btn--wa mk-btn--lg">
+              <WhatsAppGlyph solid /> דברו איתנו בוואטסאפ
+            </a>
+          </div>
+
+          <div className="mk-hero__meta">
+            <span className="mk-hero__meta-item">
+              <StarMark /> שירות אישי לכל בניין
+            </span>
+            <span className="mk-hero__meta-sep" aria-hidden="true" />
+            <a href={`tel:${PHONE_TEL}`} className="mk-hero__meta-item mk-hero__meta-link">
+              <PhoneIcon /> <bdi>{PHONE_DISPLAY}</bdi>
             </a>
           </div>
         </div>
 
-        <div className="mk-hero__brand" aria-hidden="true">
-          <div className="mk-hero__brand-frame" />
-          <div className="mk-hero__brand-inner">
-            <img src={LOGO_SRC} alt="" className="mk-hero__brand-logo" />
-            <div className="mk-hero__brand-name">AR FAMILY GROUP</div>
-            <div className="mk-hero__brand-sub">ניהול ואחזקת מבנים</div>
-            <div className="mk-hero__brand-rule" />
-            <div className="mk-hero__brand-motto">
-              סטנדרט של שירות, סדר ושקט נפשי לכל בניין.
+        <HeroCarousel />
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   HERO CAROUSEL — premium fade slider
+   - Cross-fade between HERO_SLIDES every HERO_SLIDE_INTERVAL_MS
+   - Pauses on hover / focus, respects prefers-reduced-motion
+   - Keyboard-accessible dots, aria-live polite for a11y
+   - First slide eager-loaded for LCP; rest lazy
+   ============================================================ */
+function HeroCarousel() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || paused || HERO_SLIDES.length <= 1) return;
+    const t = setInterval(() => {
+      setIndex((i) => (i + 1) % HERO_SLIDES.length);
+    }, HERO_SLIDE_INTERVAL_MS);
+    return () => clearInterval(t);
+  }, [paused]);
+
+  const go = (i) => setIndex(((i % HERO_SLIDES.length) + HERO_SLIDES.length) % HERO_SLIDES.length);
+
+  return (
+    <figure
+      className="mk-hero__figure"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="mk-hero__figure-frame" aria-hidden="true" />
+
+      <div className="mk-hero__carousel" aria-live="polite" aria-roledescription="carousel">
+        {HERO_SLIDES.map((s, i) => (
+          <img
+            key={s.src}
+            src={s.src}
+            alt={s.alt}
+            className={`mk-hero__slide ${i === index ? "is-active" : ""}`}
+            loading={i === 0 ? "eager" : "lazy"}
+            decoding={i === 0 ? "async" : "async"}
+            fetchpriority={i === 0 ? "high" : "auto"}
+            aria-hidden={i === index ? "false" : "true"}
+            draggable={false}
+          />
+        ))}
+      </div>
+
+      <div className="mk-hero__figure-glow" aria-hidden="true" />
+      <div className="mk-hero__figure-vignette" aria-hidden="true" />
+
+      <div className="mk-hero__badge mk-hero__badge--top" aria-hidden="true">
+        <span className="mk-hero__badge-icon"><ShieldMark /></span>
+        <div>
+          <div className="mk-hero__badge-value">אחריות מלאה</div>
+          <div className="mk-hero__badge-label">על כל בניין שבניהולנו</div>
+        </div>
+      </div>
+
+      <div className="mk-hero__badge mk-hero__badge--bottom" aria-hidden="true">
+        <span className="mk-hero__badge-icon"><ClockMark /></span>
+        <div>
+          <div className="mk-hero__badge-value">זמינות גבוהה</div>
+          <div className="mk-hero__badge-label">מענה מהיר לכל תקלה</div>
+        </div>
+      </div>
+
+      {HERO_SLIDES.length > 1 && (
+        <div className="mk-hero__dots" role="tablist" aria-label="בחירת תמונה">
+          {HERO_SLIDES.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              aria-selected={i === index ? "true" : "false"}
+              aria-label={`תמונה ${i + 1}`}
+              className={`mk-hero__dot ${i === index ? "is-active" : ""}`}
+              onClick={() => go(i)}
+            />
+          ))}
+        </div>
+      )}
+    </figure>
+  );
+}
+
+/* ============================================================
+   STATS — premium numeric strip, gold hairlines, RTL bidi-safe
+   ============================================================ */
+const STATS = [
+  { value: "100%", label: "אחריות מלאה על כל בניין בניהולנו" },
+  { value: "24/6", label: "זמינות גבוהה למענה על תקלות ופניות" },
+  { value: "1:1",  label: "ליווי אישי לכל ועד בית ולכל דייר" },
+  { value: "A+",   label: "סטנדרט שירות של חברה מובילה בתחום" },
+];
+function Stats() {
+  return (
+    <section aria-label="נתונים על השירות" className="mk-stats-section">
+      <div className="mk-container">
+        <div className="mk-stats">
+          {STATS.map((s) => (
+            <div key={s.label} className="mk-stat">
+              <div className="mk-stat__value"><bdi>{s.value}</bdi></div>
+              <div className="mk-stat__label">{s.label}</div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
@@ -455,6 +605,74 @@ function TrustSection() {
 }
 
 /* ============================================================
+   TESTIMONIALS — committee-chair quotes, premium editorial cards
+   Replace with real client quotes + names as soon as available.
+   Keep to three so the grid stays balanced on desktop and stacks
+   cleanly on mobile.
+   ============================================================ */
+const TESTIMONIALS = [
+  {
+    quote:
+      "מאז שהחברה מנהלת לנו את הבניין הכל אחר. יש סדר, יש מענה, ויש עם מי לדבר. שקט אמיתי לוועד ולדיירים.",
+    name:  "יו״ר ועד בית",
+    role:  "בניין מגורים, מרכז הארץ",
+    initials: "י.ל",
+  },
+  {
+    quote:
+      "שירות מקצועי, זמין ואמין. תקלות נסגרות מהר, הדוחות ברורים, והדיירים מרגישים שמישהו באמת אחראי על הבניין.",
+    name:  "בעלת נכסים",
+    role:  "מספר בניינים להשקעה",
+    initials: "מ.ק",
+  },
+  {
+    quote:
+      "עברנו אליהם אחרי שנים של בלגן. תוך חודש הכל התייצב. תחזוקה מסודרת, ספקים איכותיים ותקשורת ישרה עם ועד הבית.",
+    name:  "חבר ועד בית",
+    role:  "בניין מגורים, השרון",
+    initials: "א.ר",
+  },
+];
+function Testimonials() {
+  return (
+    <section id="testimonials" className="mk-section mk-section--paper">
+      <div className="mk-container">
+        <SectionHead
+          center
+          eyebrow="מה הלקוחות שלנו אומרים"
+          title="ועדי בתים ובעלי נכסים ממליצים"
+          sub="הצצה קטנה לדרך שבה אנחנו עובדים, מנקודת המבט של האנשים שסומכים עלינו על ניהול הבניין שלהם."
+        />
+        <div className="mk-testis">
+          {TESTIMONIALS.map((t) => (
+            <figure key={t.quote} className="mk-testi">
+              <QuoteMark />
+              <blockquote className="mk-testi__quote">{t.quote}</blockquote>
+              <figcaption className="mk-testi__cap">
+                <span className="mk-testi__avatar" aria-hidden="true">{t.initials}</span>
+                <span className="mk-testi__who">
+                  <span className="mk-testi__name">{t.name}</span>
+                  <span className="mk-testi__role">{t.role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+function QuoteMark() {
+  return (
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"
+         className="mk-testi__mark">
+      <path d="M9 21c-1.7 0-3-1.3-3-3v-1c0-4.4 3.6-8 8-8v3c-2.8 0-5 2.2-5 5h0c1.7 0 3 1.3 3 3s-1.3 3-3 3zm12 0c-1.7 0-3-1.3-3-3v-1c0-4.4 3.6-8 8-8v3c-2.8 0-5 2.2-5 5h0c1.7 0 3 1.3 3 3s-1.3 3-3 3z"
+            fill="currentColor" opacity="0.85"/>
+    </svg>
+  );
+}
+
+/* ============================================================
    CONTACT
    ============================================================ */
 function ContactCTA() {
@@ -500,13 +718,13 @@ function ContactCTA() {
               <span className="mk-cta__contact-icon"><WhatsAppGlyph /></span>
               דברו איתנו בוואטסאפ
             </a>
-            <a href={`tel:${PHONE_DISPLAY.replace(/[^\d+]/g, "")}`} className="mk-cta__contact">
+            <a href={`tel:${PHONE_TEL}`} className="mk-cta__contact">
               <span className="mk-cta__contact-icon"><PhoneIcon /></span>
-              {PHONE_DISPLAY}
+              <bdi>{PHONE_DISPLAY}</bdi>
             </a>
             <a href={`mailto:${EMAIL}`} className="mk-cta__contact">
               <span className="mk-cta__contact-icon"><MailIcon /></span>
-              {EMAIL}
+              <bdi>{EMAIL}</bdi>
             </a>
           </div>
         </div>
@@ -653,8 +871,8 @@ function Footer() {
         <div>
           <h4 className="mk-footer__h">צרו קשר</h4>
           <ul className="mk-footer__list">
-            <li><a href={`tel:${PHONE_DISPLAY.replace(/[^\d+]/g, "")}`}>{PHONE_DISPLAY}</a></li>
-            <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+            <li><a href={`tel:${PHONE_TEL}`}><bdi>{PHONE_DISPLAY}</bdi></a></li>
+            <li><a href={`mailto:${EMAIL}`}><bdi>{EMAIL}</bdi></a></li>
             <li>
               <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">
                 וואטסאפ
@@ -761,31 +979,166 @@ function WhatsAppGlyph({ solid }) {
     </svg>);
 }
 
-/* Silhouette — refined skyline behind the hero */
-function BuildingsSilhouette() {
+function CheckMark() {
   return (
-    <svg className="mk-hero__silhouette" viewBox="0 0 1200 300"
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+         className="mk-check-mark">
+      <circle cx="12" cy="12" r="11" fill="rgba(201,164,92,0.18)"
+              stroke="rgba(201,164,92,0.55)" strokeWidth="1" />
+      <path d="M7.5 12.5l3 3 6-6.5" fill="none"
+            stroke="#E6C583" strokeWidth="1.7"
+            strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function StarMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+      <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.7 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z"
+            fill="#C9A45C" opacity="0.9"/>
+    </svg>
+  );
+}
+function ShieldMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6l8-3z"
+            fill="rgba(201,164,92,0.14)" stroke="#C9A45C" strokeWidth="1.4"/>
+      <path d="M9 12l2 2 4-4" fill="none" stroke="#E6C583"
+            strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+function ClockMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="rgba(201,164,92,0.14)"
+              stroke="#C9A45C" strokeWidth="1.4"/>
+      <path d="M12 7v5l3 2" fill="none" stroke="#E6C583"
+            strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+
+/* Refined Israeli residential skyline — apartment blocks, towers,
+   rooftop water tanks and solar panels. Low-opacity gold outline
+   so it feels like a subtle architectural sketch behind the copy. */
+function IsraeliSkyline() {
+  return (
+    <svg className="mk-hero__skyline" viewBox="0 0 1440 480"
          preserveAspectRatio="xMidYEnd slice" aria-hidden="true">
       <defs>
-        <linearGradient id="mk-sky" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%"  stopColor="rgba(208,168,98,0.24)" />
-          <stop offset="100%" stopColor="rgba(208,168,98,0.06)" />
+        <linearGradient id="mk-sky-stroke" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%"  stopColor="rgba(201,164,92,0.55)" />
+          <stop offset="100%" stopColor="rgba(201,164,92,0.10)" />
+        </linearGradient>
+        <linearGradient id="mk-sky-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%"  stopColor="rgba(10,26,47,0.00)" />
+          <stop offset="100%" stopColor="rgba(10,26,47,0.55)" />
         </linearGradient>
       </defs>
-      <g fill="none" stroke="url(#mk-sky)" strokeWidth="1">
-        <path d="M40 300 V190 H110 V300 Z"/>
-        <path d="M130 300 V150 H220 V300 Z"/>
-        <path d="M240 300 V100 H340 V300 Z"/>
-        <path d="M360 300 V180 H420 V300 Z"/>
-        <path d="M450 300 V60  H560 V300 Z"/>
-        <path d="M580 300 V130 H650 V300 Z"/>
-        <path d="M680 300 V210 H750 V300 Z"/>
-        <path d="M770 300 V115 H850 V300 Z"/>
-        <path d="M880 300 V150 H950 V300 Z"/>
-        <path d="M970 300 V85  H1080 V300 Z"/>
-        <path d="M1100 300 V180 H1160 V300 Z"/>
+
+      {/* Base soft ground shadow */}
+      <rect x="0" y="380" width="1440" height="100" fill="url(#mk-sky-fill)" />
+
+      {/* Back layer — distant towers, thinner stroke */}
+      <g fill="none" stroke="url(#mk-sky-stroke)" strokeWidth="1" opacity="0.55">
+        <path d="M60 480 V240 H130 V480 Z"/>
+        <path d="M150 480 V300 H210 V480 Z"/>
+        <path d="M240 480 V190 H310 V480 Z"/>
+        <path d="M330 480 V270 H390 V480 Z"/>
+        <path d="M410 480 V150 H500 V480 Z"/>
+        <path d="M980 480 V210 H1050 V480 Z"/>
+        <path d="M1070 480 V280 H1130 V480 Z"/>
+        <path d="M1150 480 V170 H1230 V480 Z"/>
+        <path d="M1250 480 V300 H1310 V480 Z"/>
+        <path d="M1330 480 V220 H1400 V480 Z"/>
       </g>
-      {/* Windows removed to keep the silhouette calm and editorial. */}
+
+      {/* Featured residential tower — center-left */}
+      <g fill="none" stroke="url(#mk-sky-stroke)" strokeWidth="1.2">
+        <path d="M540 480 V120 H660 V480 Z"/>
+        {/* Rooftop water tank + antenna */}
+        <path d="M568 120 V96 H612 V120"/>
+        <circle cx="590" cy="90" r="6"/>
+        <path d="M636 120 V78"/>
+        <path d="M632 84 L640 84"/>
+        {/* Balcony grid — 10 floors × 3 bays */}
+        {Array.from({ length: 10 }).map((_, r) =>
+          Array.from({ length: 3 }).map((__, c) => {
+            const x = 550 + c * 38;
+            const y = 138 + r * 32;
+            return <rect key={`t1-${r}-${c}`} x={x} y={y} width="28" height="20" rx="1" />;
+          })
+        )}
+      </g>
+
+      {/* Apartment block — mid, right of center */}
+      <g fill="none" stroke="url(#mk-sky-stroke)" strokeWidth="1.2">
+        <path d="M700 480 V220 H860 V480 Z"/>
+        {/* Rooftop solar panels (Israeli detail) */}
+        <path d="M720 220 V206 H760 V220 Z"/>
+        <path d="M780 220 V206 H820 V220 Z"/>
+        <path d="M735 213 L745 213 M795 213 L805 213"/>
+        {/* Window grid — 7 rows × 5 bays */}
+        {Array.from({ length: 7 }).map((_, r) =>
+          Array.from({ length: 5 }).map((__, c) => {
+            const x = 712 + c * 30;
+            const y = 236 + r * 32;
+            return <rect key={`b1-${r}-${c}`} x={x} y={y} width="22" height="20" rx="1" />;
+          })
+        )}
+        {/* Entrance */}
+        <rect x="770" y="440" width="20" height="40" rx="1" />
+      </g>
+
+      {/* Slim residential tower — right side */}
+      <g fill="none" stroke="url(#mk-sky-stroke)" strokeWidth="1.2">
+        <path d="M900 480 V80 H990 V480 Z"/>
+        {/* Rooftop water tank */}
+        <rect x="920" y="60" width="30" height="20" rx="1" />
+        <path d="M958 80 V50"/>
+        {/* Vertical center rule */}
+        <path d="M945 90 V478"/>
+        {/* Windows — twin columns × 13 floors */}
+        {Array.from({ length: 13 }).map((_, r) => {
+          const y = 100 + r * 28;
+          return (
+            <g key={`t2-${r}`}>
+              <rect x="912" y={y} width="26" height="18" rx="1" />
+              <rect x="952" y={y} width="26" height="18" rx="1" />
+            </g>
+          );
+        })}
+      </g>
+
+      {/* Low-rise block — foreground right */}
+      <g fill="none" stroke="url(#mk-sky-stroke)" strokeWidth="1.2">
+        <path d="M330 480 V330 H520 V480 Z"/>
+        {Array.from({ length: 4 }).map((_, r) =>
+          Array.from({ length: 6 }).map((__, c) => {
+            const x = 342 + c * 30;
+            const y = 344 + r * 30;
+            return <rect key={`l1-${r}-${c}`} x={x} y={y} width="20" height="18" rx="1" />;
+          })
+        )}
+        <rect x="418" y="440" width="18" height="40" rx="1" />
+      </g>
+
+      {/* Palm tree hints — subtle, minimal */}
+      <g fill="none" stroke="url(#mk-sky-stroke)" strokeWidth="1" opacity="0.9">
+        <path d="M240 480 V420" />
+        <path d="M240 420 Q225 405 210 410"/>
+        <path d="M240 420 Q255 405 270 410"/>
+        <path d="M240 420 Q232 400 224 396"/>
+        <path d="M240 420 Q248 400 256 396"/>
+
+        <path d="M1090 480 V430" />
+        <path d="M1090 430 Q1075 418 1062 421"/>
+        <path d="M1090 430 Q1105 418 1118 421"/>
+        <path d="M1090 430 Q1084 410 1076 408"/>
+        <path d="M1090 430 Q1096 410 1104 408"/>
+      </g>
     </svg>
   );
 }

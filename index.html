@@ -37,6 +37,27 @@
     <!-- PWA manifest -->
     <link rel="manifest" href="/manifest.webmanifest" />
 
+    <!-- Preload the first hero carousel slide so LCP hits on first paint. -->
+    <link rel="preload" as="image" href="/images/hero-building-1.jpg" fetchpriority="high" />
+
+    <!-- LocalBusiness JSON-LD for Israeli SEO -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "AR FAMILY GROUP",
+        "alternateName": "AR FAMILY GROUP – ניהול ואחזקת מבנים",
+        "description": "חברה לניהול ואחזקת מבנים לבנייני מגורים, ועדי בתים ובעלי נכסים. שירות אנושי, זמינות אמיתית ואחריות מלאה על כל בניין.",
+        "image": "/logo.jpg",
+        "url": "https://www.arfamilygroup.co.il/",
+        "telephone": "+972-52-201-0132",
+        "email": "INFO@ARFAMILYGROUP.CO.IL",
+        "areaServed": { "@type": "Country", "name": "Israel" },
+        "address": { "@type": "PostalAddress", "addressCountry": "IL" },
+        "sameAs": []
+      }
+    </script>
+
     <!-- Fonts — Assistant for body, Frank Ruhl Libre serif for editorial
          Hebrew display type, plus Heebo kept for the app UI. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
