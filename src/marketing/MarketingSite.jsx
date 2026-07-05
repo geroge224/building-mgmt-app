@@ -44,6 +44,8 @@ const NAV = [
 ];
 
 export default function MarketingSite() {
+  const [a11yOpen, setA11yOpen] = useState(false);
+
   useEffect(() => {
     const html = document.documentElement;
     const prevDir = html.dir, prevLang = html.lang;
@@ -54,8 +56,9 @@ export default function MarketingSite() {
 
   return (
     <div className="mk-site" dir="rtl" lang="he">
+      <a href="#content" className="mk-skip">דלגו לתוכן הראשי</a>
       <Header />
-      <main>
+      <main id="content">
         <Hero />
         <Stats />
         <About />
@@ -69,9 +72,10 @@ export default function MarketingSite() {
         <ContactCTA />
         <FAQ />
       </main>
-      <Footer />
+      <Footer onOpenA11y={() => setA11yOpen(true)} />
       <WhatsAppFloat />
       <MobileBar />
+      <A11yStatement open={a11yOpen} onClose={() => setA11yOpen(false)} />
     </div>
   );
 }
@@ -839,7 +843,7 @@ function FAQ() {
 /* ============================================================
    FOOTER
    ============================================================ */
-function Footer() {
+function Footer({ onOpenA11y }) {
   const year = new Date().getFullYear();
   return (
     <footer className="mk-footer">
@@ -886,10 +890,128 @@ function Footer() {
       <div className="mk-footer__bar">
         <div className="mk-container mk-footer__bar-row">
           <span>© {year} AR FAMILY GROUP · כל הזכויות שמורות</span>
-          <span className="mk-gold">ניהול ואחזקת מבנים</span>
+          <span className="mk-footer__bar-actions">
+            <button
+              type="button"
+              className="mk-footer__linkbtn"
+              onClick={onOpenA11y}
+            >
+              הצהרת נגישות
+            </button>
+            <span className="mk-gold">ניהול ואחזקת מבנים</span>
+          </span>
         </div>
       </div>
     </footer>
+  );
+}
+
+/* ============================================================
+   ACCESSIBILITY STATEMENT (הצהרת נגישות)
+   Israeli law — התקנות שוויון זכויות לאנשים עם מוגבלות
+   (התאמות נגישות לשירות), התשע"ג-2013 — requires a public
+   accessibility statement on any commercial site.
+   ============================================================ */
+function A11yStatement({ open, onClose }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return (
+    <div className="mk-modal" role="dialog" aria-modal="true"
+         aria-labelledby="a11y-title" onClick={onClose}>
+      <div className="mk-modal__panel" onClick={(e) => e.stopPropagation()}>
+        <button className="mk-modal__close" type="button"
+                aria-label="סגירת החלון" onClick={onClose}>×</button>
+
+        <h2 id="a11y-title" className="mk-modal__title">הצהרת נגישות</h2>
+        <p className="mk-modal__sub">
+          עודכן לאחרונה: {new Date().toLocaleDateString("he-IL")}
+        </p>
+
+        <div className="mk-modal__body">
+          <p>
+            חברת <strong>AR FAMILY GROUP</strong> רואה חשיבות רבה במתן שירות
+            שוויוני ונגיש לכלל האוכלוסייה, לרבות אנשים עם מוגבלות. האתר נמצא
+            בתהליך מתמשך של התאמה ושיפור נגישות, בהתאם לעקרונות תקנות שוויון
+            זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013,
+            ולעקרונות הנחיות WCAG 2.1 ותקן ישראלי 5568.
+          </p>
+          <p>
+            <strong>חשוב לדעת:</strong> האתר לא עבר עדיין בדיקת נגישות פורמלית
+            על ידי מורשה נגישות מוסמך. אנו פועלים באופן שוטף להתאים את האתר
+            לכלל המשתמשים, ומזמינים אתכם לדווח לנו על כל קושי או רכיב שאינו
+            נגיש דיו, כדי שנוכל לטפל בו במהירות.
+          </p>
+
+          <h3>אמצעי נגישות שכבר יושמו באתר</h3>
+          <ul>
+            <li>מבנה סמנטי עם כותרות היררכיות ותגיות ARIA לרכיבים אינטראקטיביים.</li>
+            <li>ניווט באמצעות מקלדת, כולל קישור לדילוג ישירות לתוכן הראשי.</li>
+            <li>ניגודיות צבעים גבוהה בין טקסט לרקע.</li>
+            <li>תמיכה בהעדפת "האטת אנימציות" של מערכת ההפעלה.</li>
+            <li>תוויות טקסטואליות ותוויות ARIA לפריטים אינטראקטיביים.</li>
+            <li>עיצוב מותאם למובייל, לטאבלט ולמסך מגע, עם אזורי מגע נוחים.</li>
+            <li>תמיכה מלאה בכיוון קריאה מימין לשמאל (RTL) עבור עברית.</li>
+          </ul>
+
+          <h3>סוגיות נגישות שאנו ממשיכים לשפר</h3>
+          <p>
+            ייתכנו באתר רכיבים שטרם הותאמו במלואם. אנו פועלים לאיתור ולתיקון
+            שוטף של אלה, ונשמח לקבל מכם דיווחים לגבי כל רכיב שאינו נגיש דיו
+            עבורכם.
+          </p>
+
+          <h3>פנייה לרכז הנגישות</h3>
+          <p>
+            אם נתקלתם בבעיית נגישות באתר, או שברצונכם לפנות אלינו בכל נושא
+            הקשור לנגישות השירות, ניתן ליצור קשר דרך פרטי הרכז המפורטים למטה,
+            ונחזור אליכם בהקדם האפשרי.
+          </p>
+          <ul className="mk-modal__contacts">
+            <li>
+              רכז נגישות: <strong>AR FAMILY GROUP</strong>
+            </li>
+            <li>
+              תפקיד: שירות לקוחות ונגישות
+            </li>
+            <li>
+              טלפון:{" "}
+              <a href={`tel:${PHONE_TEL}`}>
+                <bdi>{PHONE_DISPLAY}</bdi>
+              </a>
+            </li>
+            <li>
+              דוא"ל:{" "}
+              <a href={`mailto:${EMAIL}`}>
+                <bdi>{EMAIL}</bdi>
+              </a>
+            </li>
+            <li>
+              וואטסאפ:{" "}
+              <a href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                 target="_blank" rel="noreferrer">
+                <bdi>{PHONE_DISPLAY}</bdi>
+              </a>
+            </li>
+          </ul>
+
+          <p className="mk-modal__note">
+            אנו מתחייבים לבחון כל פנייה בנושא נגישות ולטפל בה תוך פרק זמן סביר.
+            הצהרה זו תעודכן מעת לעת בהתאם לשיפורי הנגישות שיוטמעו באתר.
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 

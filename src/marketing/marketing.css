@@ -1586,3 +1586,342 @@ body:has(.mk-site) {
 .mk-site .mk-footer__list a:hover { color: var(--mk-accent-2); }
 .mk-site .mk-footer__bar-row    { color: rgba(232, 238, 246, 0.55); }
 .mk-site .mk-footer__bar-row .mk-gold { color: var(--mk-accent-2); }
+
+/* ============================================================
+   ACCESSIBILITY — skip link + a11y modal + footer link button
+   ============================================================ */
+.mk-site .mk-skip {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 8px;
+  z-index: 200;
+  padding: 10px 18px;
+  background: var(--mk-primary);
+  color: var(--mk-on-primary);
+  border: 1px solid var(--mk-accent);
+  border-radius: 999px;
+  font-family: var(--mk-sans);
+  font-weight: 600;
+  font-size: 14px;
+  transform: translateY(-140%);
+  transition: transform .18s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.mk-site .mk-skip:focus,
+.mk-site .mk-skip:focus-visible {
+  transform: translateY(0);
+  outline: none;
+}
+
+.mk-site .mk-footer__bar-actions {
+  display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.mk-site .mk-footer__linkbtn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: rgba(232, 238, 246, 0.72);
+  font-family: var(--mk-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 164, 92, 0.35);
+  text-underline-offset: 3px;
+  transition: color .15s ease, text-decoration-color .15s ease;
+}
+.mk-site .mk-footer__linkbtn:hover {
+  color: var(--mk-accent-2);
+  text-decoration-color: var(--mk-accent-2);
+}
+
+/* --- Modal --- */
+.mk-site .mk-modal {
+  position: fixed; inset: 0;
+  z-index: 100;
+  background: rgba(10, 26, 47, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: grid; place-items: center;
+  padding: 24px;
+  animation: mk-modal-in .18s ease;
+}
+@keyframes mk-modal-in { from { opacity: 0; } to { opacity: 1; } }
+.mk-site .mk-modal__panel {
+  position: relative;
+  background: var(--mk-surface);
+  color: var(--mk-on-surface);
+  border-radius: 16px;
+  max-width: 720px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 36px 40px 32px;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--mk-line);
+  animation: mk-modal-panel-in .22s cubic-bezier(.4,0,.2,1);
+}
+@keyframes mk-modal-panel-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.mk-site .mk-modal__close {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  width: 40px; height: 40px;
+  border-radius: 999px;
+  background: var(--mk-container);
+  border: 1px solid var(--mk-line);
+  color: var(--mk-on-surface);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid; place-items: center;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.mk-site .mk-modal__close:hover {
+  background: #EFF2F7;
+  border-color: var(--mk-accent);
+}
+.mk-site .mk-modal__title {
+  font-family: var(--mk-display);
+  font-size: clamp(22px, 3vw, 30px);
+  color: var(--mk-on-surface);
+  margin: 0;
+  font-weight: 700;
+}
+.mk-site .mk-modal__sub {
+  color: var(--mk-muted);
+  font-size: 13px;
+  margin: 4px 0 24px;
+}
+.mk-site .mk-modal__body {
+  color: var(--mk-on-surface);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+.mk-site .mk-modal__body p { margin: 0 0 14px; color: var(--mk-muted); }
+.mk-site .mk-modal__body strong { color: var(--mk-on-surface); font-weight: 700; }
+.mk-site .mk-modal__body h3 {
+  font-family: var(--mk-display);
+  font-size: 17px;
+  color: var(--mk-on-surface);
+  margin: 22px 0 10px;
+  font-weight: 700;
+}
+.mk-site .mk-modal__body ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: grid;
+  gap: 6px;
+}
+.mk-site .mk-modal__body li {
+  position: relative;
+  padding-inline-start: 18px;
+  color: var(--mk-muted);
+}
+.mk-site .mk-modal__body li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 12px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--mk-accent);
+}
+.mk-site .mk-modal__body .mk-modal__contacts a {
+  color: var(--mk-accent-3);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 164, 92, 0.35);
+  text-underline-offset: 3px;
+}
+.mk-site .mk-modal__body .mk-modal__contacts a:hover {
+  color: var(--mk-primary);
+}
+.mk-site .mk-modal__note {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--mk-container);
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--mk-muted);
+}
+
+@media (max-width: 767px) {
+  .mk-site .mk-modal { padding: 12px; }
+  .mk-site .mk-modal__panel { padding: 28px 20px 22px; border-radius: 14px; max-height: 92vh; }
+  .mk-site .mk-modal__title { font-size: 22px; }
+  .mk-site .mk-modal__body { font-size: 15px; line-height: 1.7; }
+  .mk-site .mk-modal__body h3 { font-size: 15.5px; margin: 18px 0 8px; }
+  .mk-site .mk-modal__close { top: 8px; inset-inline-start: 8px; width: 36px; height: 36px; }
+}
+
+/* ============================================================
+   MOBILE PREMIUM v2 — appended last so it wins the cascade.
+   Rebuilds the mobile hero as a clean, intentional layout: copy
+   first, image after, no overlap, no floating clutter, no crowded
+   meta strip. Sticky bar slimmed to a discreet conversion pill.
+   Tested breakpoints: 360 / 390 / 414 / 430 px.
+   ============================================================ */
+@media (max-width: 767px) {
+  /* ---- Header: compact and quiet ---- */
+  .mk-site .mk-header__row { height: 56px; gap: 12px; }
+  .mk-site .mk-brand__logo { width: 36px; height: 36px; padding: 2px; border-radius: 8px; }
+  .mk-site .mk-brand__name { font-size: 14px; }
+  .mk-site .mk-brand__sub  { font-size: 11px; }
+  .mk-site .mk-burger      { width: 38px; height: 38px; }
+  .mk-site .mk-nav         { top: 56px; }
+
+  /* ---- Hero shell: tighter, safe padding, safe area ---- */
+  .mk-site .mk-hero {
+    padding: 32px 0 44px;
+  }
+  .mk-site .mk-hero__inner { gap: 24px; }
+
+  /* ---- Eyebrow: single line, softer ---- */
+  .mk-site .mk-hero__eyebrow {
+    font-size: 10.5px;
+    padding: 5px 12px;
+    margin-bottom: 14px;
+    letter-spacing: 0.06em;
+    background: rgba(201, 164, 92, 0.10);
+    border-color: rgba(201, 164, 92, 0.30);
+  }
+  .mk-site .mk-hero__eyebrow-dot { width: 5px; height: 5px; box-shadow: 0 0 0 3px rgba(201,164,92,0.16); }
+
+  /* ---- Title & subtitle: readable, not oversized ---- */
+  .mk-site .mk-hero__title    { font-size: 28px; line-height: 1.18; margin-bottom: 10px; }
+  .mk-site .mk-hero__title-2  { font-size: 20px; margin-top: 4px; }
+  .mk-site .mk-hero__sub {
+    font-size: 15px;
+    line-height: 1.65;
+    margin-bottom: 18px;
+    max-width: none;
+  }
+
+  /* ---- Trust list: stack cleanly, one per row ---- */
+  .mk-site .mk-hero__trust {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .mk-site .mk-hero__trust-item { font-size: 14px; gap: 10px; }
+  .mk-site .mk-check-mark        { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ---- CTAs: full-width, tight, WhatsApp glyph downscaled ---- */
+  .mk-site .mk-hero__cta {
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .mk-site .mk-hero__cta .mk-btn {
+    width: 100%;
+    padding: 12px 18px;
+    min-height: 48px;
+    font-size: 15px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .mk-site .mk-hero__cta .mk-btn--wa svg,
+  .mk-site .mk-hero__cta .mk-btn--wa svg * {
+    width: 18px; height: 18px;
+  }
+
+  /* ---- Meta strip: single row that wraps gracefully ---- */
+  .mk-site .mk-hero__meta {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 12.5px;
+    padding-top: 2px;
+  }
+  .mk-site .mk-hero__meta-sep { display: none; }
+  .mk-site .mk-hero__meta-item {
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(201, 164, 92, 0.18);
+    border-radius: 999px;
+    font-size: 12.5px;
+  }
+  .mk-site .mk-hero__meta-item svg { width: 14px; height: 14px; }
+  .mk-site .mk-hero__meta-link { color: var(--mk-accent-2); font-weight: 600; }
+
+  /* ---- Image / carousel: elegant crop, dots inside ---- */
+  .mk-site .mk-hero__figure {
+    order: 2;
+    max-width: 100%;
+    margin-inline: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+  }
+  .mk-site .mk-hero__carousel   { border-radius: 14px; }
+  .mk-site .mk-hero__slide      { object-position: center 40%; }
+  .mk-site .mk-hero__figure-vignette { border-radius: 14px; }
+  .mk-site .mk-hero__figure-frame    { inset: -6px; border-radius: 18px; }
+  .mk-site .mk-hero__figure-frame::before {
+    width: 32px; height: 32px; border-start-start-radius: 18px;
+  }
+  .mk-site .mk-hero__figure-frame::after {
+    width: 32px; height: 32px; border-end-end-radius: 18px;
+  }
+  .mk-site .mk-hero__figure-glow { inset: -18px; }
+
+  /* Floating badges only add clutter on phones — hide them. */
+  .mk-site .mk-hero__badge { display: none; }
+
+  /* Carousel dots — small, elegant, centered above the bottom edge */
+  .mk-site .mk-hero__dots { bottom: 10px; gap: 6px; }
+  .mk-site .mk-hero__dot  { width: 18px; height: 2.5px; }
+  .mk-site .mk-hero__dot.is-active { width: 26px; }
+
+  /* Skyline: quieter still */
+  .mk-site .mk-hero__skyline { opacity: 0.16; height: 40%; min-height: 160px; }
+}
+
+/* ---- Smaller phones (≤400 px): further tuning ---- */
+@media (max-width: 400px) {
+  .mk-site .mk-hero__title    { font-size: 26px; }
+  .mk-site .mk-hero__title-2  { font-size: 18px; }
+  .mk-site .mk-hero__sub      { font-size: 14.5px; }
+  .mk-site .mk-hero__eyebrow  { font-size: 10px; padding: 4px 10px; }
+  .mk-site .mk-hero__cta .mk-btn { font-size: 14.5px; }
+  .mk-site .mk-hero__meta-item   { font-size: 12px; padding: 5px 9px; }
+  .mk-site .mk-container         { padding: 0 16px; }
+}
+
+/* ============================================================
+   MOBILE STICKY BAR v2 — slimmer, more discreet, still bold
+   ============================================================ */
+@media (max-width: 767px) {
+  .mk-site { padding-bottom: 64px; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+  .mk-mobile-bar {
+    inset-inline: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 5px;
+    gap: 6px;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px rgba(10, 26, 47, 0.32);
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+  .mk-mobile-bar .mk-mb-btn {
+    height: 42px;
+    font-size: 14px;
+    padding: 0 16px;
+    border-radius: 999px;
+  }
+  .mk-mobile-bar .mk-mb-btn--wa { width: 42px; }
+  .mk-mobile-bar .mk-mb-btn--wa svg { width: 18px; height: 18px; }
+}
+
+@media (max-width: 400px) {
+  .mk-mobile-bar { inset-inline: 10px; padding: 4px; }
+  .mk-mobile-bar .mk-mb-btn { height: 40px; font-size: 13.5px; padding: 0 14px; }
+  .mk-mobile-bar .mk-mb-btn--wa { width: 40px; }
+}
